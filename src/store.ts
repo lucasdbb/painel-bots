@@ -16,6 +16,9 @@ export interface BotState {
   chat?: string;
   /** Últimos passos (mais novo primeiro), guardados pelo servidor. */
   recent?: StepEntry[];
+  /** Clique em Resolvido: o mesmo pedido de espera (mesmo passo) não volta à lista. */
+  resolved_at?: string;
+  resolved_step?: string;
 }
 
 export interface StepEntry {
@@ -145,6 +148,19 @@ export class Store {
     switch (m.type) {
       case "status": {
         const b = this.bot(m.bot);
+        // Depois do Resolvido, o bot (ou a rotina) costuma republicar o MESMO waiting_user.
+        // Sem este filtro, ele volta na hora para "Precisa de você". Só um pedido novo entra.
+        if (
+          m.status === "waiting_user" &&
+          b.resolved_at &&
+          (b.resolved_step ?? "") === m.step
+        ) {
+          break;
+        }
+        if (b.resolved_at) {
+          delete b.resolved_at;
+          delete b.resolved_step;
+        }
         const last = b.recent?.[0];
         b.status = m.status;
         b.step = m.step;
@@ -199,12 +215,17 @@ export class Store {
   /**
    * Botão "Resolvido" do painel: tira o bot de waiting_user e põe em idle,
    * registrando o passo em recent e na Atividade (mesmo caminho do /ingest).
+   * O mesmo pedido (mesmo passo) republicado no /ingest não volta à lista;
+   * um pedido novo (passo diferente, ou depois de o bot trabalhar de novo) volta.
    */
   resolve(name: string, now = new Date()): "ok" | "desconhecido" | "nao_esperando" {
     const b = this.state.bots[name];
     if (!b) return "desconhecido";
     if (b.status !== "waiting_user") return "nao_esperando";
+    const passo = b.step ?? "";
     this.apply({ type: "status", bot: name, status: "idle", step: RESOLVED_STEP, step_truncated: false }, now);
+    b.resolved_at = now.toISOString();
+    b.resolved_step = passo;
     return "ok";
   }
 

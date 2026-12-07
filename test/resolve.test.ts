@@ -100,3 +100,39 @@ test("painel tem o botão Resolvido só para waiting_user", () => {
   assert.ok(html.includes("if(s==='waiting_user')cab.appendChild(botaoResolver(botSel))"));
   assert.ok(html.includes("✓ Resolvido"));
 });
+
+test("depois de Resolvido, o mesmo pedido de espera no /ingest não volta à lista; um pedido novo volta", async () => {
+  const auth = { Authorization: `Bearer ${TOKEN}`, "Content-Type": "application/json" };
+  const ingest = (bot: string, status: string, step: string) =>
+    fetch(`${base}/ingest`, { method: "POST", headers: auth, body: JSON.stringify({ type: "status", bot, status, step }) });
+
+  const bot = "Caçador de Vendas ANA";
+  await ingest(bot, "waiting_user", "Enviar rascunhos prontos; decidir Chambarelli");
+  assert.equal((await resolve({ bot }, ok())).status, 200);
+  assert.equal((await state()).bots[bot].status, "idle");
+
+  // o bot republica o MESMO pedido (passo igual) — típico do envio periódico de status
+  const again = await ingest(bot, "waiting_user", "Enviar rascunhos prontos; decidir Chambarelli");
+  assert.equal(again.status, 200);
+  const s1 = await state();
+  assert.equal(s1.bots[bot].status, "idle", "o mesmo pedido resolvido não pode voltar à lista Precisa de você");
+  assert.equal(s1.bots[bot].step, RESOLVED_STEP);
+
+  // sobrevive a reler o arquivo (como no redeploy)
+  const saved = JSON.parse(await readFile(path.join(dir, "state.json"), "utf8"));
+  assert.ok(saved.bots[bot].resolved_at, "resolved_at precisa persistir");
+  assert.equal(saved.bots[bot].resolved_step, "Enviar rascunhos prontos; decidir Chambarelli");
+
+  // um pedido NOVO (passo diferente, depois do clique) volta à lista
+  await ingest(bot, "waiting_user", "Aguardando Lucas: ver o orçamento");
+  const s2 = await state();
+  assert.equal(s2.bots[bot].status, "waiting_user");
+  assert.equal(s2.bots[bot].step, "Aguardando Lucas: ver o orçamento");
+  assert.equal(s2.bots[bot].resolved_at, undefined);
+
+  // novo ciclo: resolve, o bot trabalha, e depois espera de novo com o mesmo texto — aí volta
+  assert.equal((await resolve({ bot }, ok())).status, 200);
+  await ingest(bot, "working", "Montando o orçamento");
+  await ingest(bot, "waiting_user", "Aguardando Lucas: ver o orçamento");
+  assert.equal((await state()).bots[bot].status, "waiting_user");
+});

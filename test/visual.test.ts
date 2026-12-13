@@ -27,7 +27,7 @@ test("sem atributo style nem recurso externo (CSP com nonce, sem CDN)", () => {
   assert.ok(!html.includes("onclick="), "handler inline");
 });
 
-test("abas MAPA/LISTA/ORGANOGRAMA nunca encolhem (flex:none) e a barra do topo compacta antes de cortar", () => {
+test("abas MAPA/LISTA/ORGANOGRAMA/WIKI nunca encolhem (flex:none) e a barra do topo compacta antes de cortar", () => {
   assert.match(html, /\.abas\{display:flex;flex:none;/);
   assert.match(html, /@media \(max-width:1800px\)\{#topo\{gap:12px/);
 });

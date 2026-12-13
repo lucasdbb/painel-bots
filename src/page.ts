@@ -8,7 +8,6 @@ import { elevSeta } from "./elevador.js";
 import { cargoCurto, nomeCurto, orgArvore, orgCasa, orgNovo } from "./organograma.js";
 import { distribuiCopa, parados, posicionaRotulo, sentaNaMesa } from "./painel.js";
 import { nivelBackup } from "./backup-resumo.js";
-import { casaBotQuadro } from "./quadro.js";
 
 const STYLE = String.raw`
 @font-face{font-family:'Orbitron';src:url(/fonts/orbitron.woff2) format('woff2');font-weight:400 900;font-display:swap}
@@ -126,28 +125,40 @@ a{color:inherit;text-decoration:none}button,.btn{font:inherit;cursor:pointer;bor
 .sp.s-waiting_user{color:var(--go);border-color:rgba(212,175,55,.6)}.sp.s-waiting_user i{background:var(--go);box-shadow:0 0 8px var(--go)}
 .sp.s-error{color:var(--rd);border-color:rgba(255,59,107,.65)}.sp.s-error i{background:var(--rd);box-shadow:0 0 8px var(--rd)}
 .velho12{color:var(--go);font-family:'JetBrains Mono',monospace;font-size:12px;margin-left:8px}
-/* quadro (kanban) */
-#quadro{position:absolute;inset:0;padding:18px 18px 14px;display:flex;flex-direction:column;min-height:0;gap:10px}
-#quadro .qh{display:flex;align-items:center;gap:12px;flex-wrap:wrap;flex:none}
-#quadro .qh .a{font-family:Orbitron,sans-serif;font-weight:700;font-size:14px;letter-spacing:.14em;color:var(--cy);text-transform:uppercase}
-#quadro .qh .sub{font-size:12.5px;color:var(--mu)}
-#quadro .qh .fil{margin-left:auto;display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--mu)}
-#quadro select{font-family:Inter,sans-serif;font-size:13px;color:var(--wh);background:rgba(5,8,17,.7);border:1px solid var(--bd);border-radius:8px;padding:6px 8px;max-width:190px}
-#quadro .aviso{flex:none;padding:12px 14px;border:1px dashed rgba(212,175,55,.6);border-radius:12px;color:#E7C766;background:rgba(212,175,55,.07);font-size:14px}
-#quadro .cols{flex:1 1 0;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-#quadro .col{display:flex;flex-direction:column;min-height:0;border:1px solid rgba(0,240,255,.2);border-radius:12px;background:rgba(5,8,17,.35)}
-#quadro .col .ch{flex:none;display:flex;align-items:center;gap:8px;padding:10px 12px;font-family:Orbitron,sans-serif;font-weight:700;font-size:12px;letter-spacing:.12em;text-transform:uppercase;border-bottom:1px solid rgba(0,240,255,.2)}
-#quadro .col.c-fazer .ch{color:var(--mu)}#quadro .col.c-fazendo .ch{color:var(--cy)}#quadro .col.c-feito .ch{color:var(--mint)}
-#quadro .col .ch .n{font-family:'JetBrains Mono',monospace;font-size:12px;border:1px solid currentColor;border-radius:999px;padding:0 8px}
-#quadro .col .rol{flex:1 1 0;min-height:0;padding:10px;display:flex;flex-direction:column;gap:8px}
-#quadro .qc{flex:none;padding:10px 12px;border-radius:10px;border:1px solid rgba(0,240,255,.22);background:rgba(10,18,38,.8)}
-#quadro .qc .t{font-size:14px;font-weight:600;color:var(--wh);line-height:1.3;overflow-wrap:anywhere}
-#quadro .qc .m{display:flex;align-items:center;gap:8px;margin-top:7px;flex-wrap:wrap;font-size:12.5px;color:var(--mu)}
-#quadro .qc .m .b{display:inline-flex;align-items:center;gap:6px;color:var(--pu2);font-weight:600}
-#quadro .qc .m .ev{color:var(--cy);text-decoration:none;border:1px solid rgba(0,240,255,.4);border-radius:999px;padding:1px 9px}
-#quadro .qc .m .ev:hover{background:rgba(0,240,255,.14)}
-#quadro .qc .m .pz{font-family:'JetBrains Mono',monospace}#quadro .qc .m .pz.venc{color:var(--rd)}
-#quadro .vazio{padding:14px;color:var(--mu);font-size:13px;text-align:center}
+/* wiki (aba WIKI) */
+#wiki{position:absolute;inset:0;padding:18px 22px 16px;overflow:auto;display:flex;flex-direction:column;gap:12px}
+#wiki .wb{align-self:flex-start;font-family:Orbitron,sans-serif;font-weight:700;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--cy);border:1px solid rgba(0,240,255,.45);border-radius:999px;padding:4px 12px;background:rgba(0,240,255,.08)}
+#wiki h2{margin:0;font-family:Orbitron,sans-serif;font-weight:800;font-size:24px;letter-spacing:.04em;color:var(--wh)}
+#wiki .wsub{color:var(--mu);font-size:14px;max-width:820px;line-height:1.45}
+#wiki .wbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#wiki .wbusca{flex:1 1 320px;max-width:560px;font-family:Inter,sans-serif;font-size:14px;color:var(--wh);background:rgba(5,8,17,.7);border:1px solid var(--bd);border-radius:10px;padding:9px 12px}
+#wiki .wbusca:focus{outline:none;border-color:var(--cy);box-shadow:0 0 0 2px rgba(0,240,255,.18)}
+#wiki .watu{font-family:Orbitron,sans-serif;font-weight:700;font-size:12px;letter-spacing:.12em;color:var(--cy);border:1px solid rgba(0,240,255,.5);border-radius:10px;padding:9px 14px;background:rgba(0,240,255,.1)}
+#wiki .watu:hover{background:rgba(0,240,255,.2)}
+#wiki .wnota{font-size:13px;color:#E7C766;border:1px dashed rgba(212,175,55,.6);border-radius:10px;padding:8px 12px;background:rgba(212,175,55,.07)}
+#wiki .wstat{font-family:'JetBrains Mono',monospace;font-size:12.5px;color:var(--mu)}#wiki .wstat b{color:var(--pu2);font-weight:700}
+#wiki .wchips{display:flex;gap:8px;flex-wrap:wrap}
+#wiki .wchip{font-family:Inter,sans-serif;font-size:13px;color:var(--mu);border:1px solid var(--bd);border-radius:999px;padding:5px 12px;background:rgba(5,8,17,.5)}
+#wiki .wchip .n{font-family:'JetBrains Mono',monospace;font-size:11.5px;margin-left:6px;opacity:.85}
+#wiki .wchip:hover{color:var(--wh)}#wiki .wchip.on{color:var(--cy);border-color:var(--cy);background:rgba(0,240,255,.14)}
+#wiki .wsec{font-family:Orbitron,sans-serif;font-weight:700;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--cy);margin-top:6px}
+#wiki .wsec.esp{color:#E7C766}
+#wiki .wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+#wiki .wc{display:flex;flex-direction:column;gap:7px;padding:12px 14px;border-radius:12px;border:1px solid rgba(0,240,255,.22);background:rgba(10,18,38,.8);cursor:pointer;text-align:left}
+#wiki .wc:hover{border-color:rgba(0,240,255,.55)}#wiki .wc.esp{border-color:rgba(212,175,55,.55)}
+#wiki .wc .ar{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--pu2);font-weight:700}
+#wiki .wc .t{font-size:15px;font-weight:700;color:var(--wh);line-height:1.3}
+#wiki .wc .r{font-size:13px;color:var(--mu);line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#wiki .wc.aberto .r{display:block;-webkit-line-clamp:unset}
+#wiki .wc .m{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--mu)}
+#wiki .wc .m .d{font-family:'JetBrains Mono',monospace;margin-left:auto}
+#wiki .st{font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 9px;border:1px solid currentColor}
+#wiki .st.s-ag{color:#E7C766}#wiki .st.s-pe{color:var(--rd)}#wiki .st.s-an{color:var(--cy)}#wiki .st.s-co{color:var(--mint)}#wiki .st.s-re{color:var(--pu2)}
+#wiki .fontes{display:flex;flex-direction:column;gap:6px;border-top:1px solid rgba(0,240,255,.18);padding-top:8px}
+#wiki .fontes a{display:block;text-decoration:none;color:var(--wh);font-size:12.5px;line-height:1.4;padding:6px 8px;border-radius:8px;background:rgba(5,8,17,.55);border:1px solid rgba(0,240,255,.14)}
+#wiki .fontes a:hover{border-color:var(--cy)}#wiki .fontes a .q{display:block;color:var(--cy);font-family:'JetBrains Mono',monospace;font-size:11.5px;margin-bottom:2px}
+#wiki .fontes .mais{font-size:12px;color:var(--mu)}
+#wiki .vazio{padding:14px;color:var(--mu);font-size:13px;text-align:center;border:1px dashed var(--bd);border-radius:12px}
 /* organograma */
 #org{position:absolute;inset:0;overflow:auto;scrollbar-width:thin;scrollbar-color:rgba(0,240,255,.35) transparent}
 #org .oi{position:relative;min-height:100%;padding:14px 10px 12px 24px;display:flex;flex-direction:column;gap:8px}
@@ -938,42 +949,55 @@ function direita(todos,andar){var dir=$('dir');dir.replaceChildren();var cs=anda
  var rc=cartao('rotc','Rotinas',rot.length,1),rl=el('div','lst');rot.slice(0,8).forEach(function(o){var it=el('div','ro');it.appendChild(mini(o.bot,26));var tx=el('div','tx');tx.appendChild(el('div','nm',o.r.name));tx.appendChild(el('div','sb',o.bot+' · '+o.r.schedule));it.appendChild(tx);it.appendChild(el('span','w',em(o.r.next_run)));
   it.addEventListener('click',function(){irAndar(bot(o.bot).team||SEM,o.bot);});rl.appendChild(it);});
  if(!rot.length)rl.appendChild(el('div','vazio','Nenhuma rotina informada.'));rc.appendChild(rl);dir.appendChild(rc);}
-// ================= QUADRO (aba QUADRO) =================
-// Dados vêm de GET /api/tarefas (o servidor lê o Notion; aqui nunca há token). Só 3 colunas: A fazer, Fazendo, Feito.
-var qDados=null,qBusca=0,qEmVoo=false,qErro=false,qBot='',qAndar='';
-var AVISO_Q={sem_token:'O quadro ainda não está ligado: falta a chave do Notion (NOTION_TOKEN) no servidor.',sem_acesso:'O Notion recusou o acesso. Compartilhe a base Tarefas dos Bots com a integração do painel.',erro:'Não consegui ler o Notion agora. Tentando de novo…'};
-function qLoad(){if(qEmVoo)return;if(qDados&&Date.now()-qBusca<60000)return;qEmVoo=true;
- fetch('/api/tarefas',{credentials:'same-origin',cache:'no-store'}).then(function(r){if(r.status===401){location.href='/';return null;}if(!r.ok)throw new Error(String(r.status));return r.json();})
-  .then(function(d){qEmVoo=false;qBusca=Date.now();if(!d||!Array.isArray(d.cartoes))return;qErro=false;var k=JSON.stringify([d.fonte,d.em,d.aviso,d.cartoes]);if(!qDados||qDados.k!==k){d.k=k;qDados=d;if(aba==='quadro')desenhar();}})
-  .catch(function(){qEmVoo=false;qBusca=Date.now()-50000;if(!qDados){qErro=true;if(aba==='quadro')desenhar();}});}
-function qAndarDe(c){var n=casaBotQuadro(c.bot,lista());return n?(bot(n).team||SEM):SEM;}
-function qOpcoes(sel,itens,atual,todos){sel.appendChild(new Option(todos,''));itens.forEach(function(i){sel.appendChild(new Option(i,i));});sel.value=itens.indexOf(atual)>=0?atual:'';return sel.value;}
-function quadroDesenha(){var w=$('quadro'),tops={};[].forEach.call(w.querySelectorAll('.col'),function(c){var r=c.querySelector('.rol');if(r)tops[c.getAttribute('data-st')]=r.scrollTop;});w.replaceChildren();
- var h=el('div','qh');h.appendChild(el('div','a','Quadro dos bots'));w.appendChild(h);
- if(!qDados){w.appendChild(el('div',qErro?'aviso':'vazio',qErro?AVISO_Q.erro:'carregando…'));return;}
- var cs=qDados.cartoes||[];
- var bots=[],andares=[];cs.forEach(function(c){if(bots.indexOf(c.bot)<0)bots.push(c.bot);var a=qAndarDe(c);if(andares.indexOf(a)<0)andares.push(a);});
- bots.sort(function(a,b){return a.localeCompare(b,'pt-BR');});andares.sort(function(a,b){return a.localeCompare(b,'pt-BR');});
- var fil=el('div','fil'),sb=el('select'),sa=el('select');sb.setAttribute('aria-label','Filtrar por bot');sa.setAttribute('aria-label','Filtrar por andar');
- qBot=qOpcoes(sb,bots,qBot,'Todos os bots');qAndar=qOpcoes(sa,andares,qAndar,'Todos os andares');
- sb.addEventListener('change',function(){qBot=sb.value;quadroDesenha();});sa.addEventListener('change',function(){qAndar=sa.value;quadroDesenha();});
- fil.appendChild(sb);fil.appendChild(sa);
- var vis=cs.filter(function(c){return(!qBot||c.bot===qBot)&&(!qAndar||qAndarDe(c)===qAndar);});
- h.appendChild(el('div','sub',qDados.em?('Notion · lido '+dur(qDados.em)+' atrás'+(qDados.fonte==='cache'?' (última leitura)':'')+' · Feito dos últimos 14 dias'):''));h.appendChild(fil);
- if(qDados.aviso)w.appendChild(el('div','aviso',AVISO_Q[qDados.aviso]||AVISO_Q.erro));
- var cols=el('div','cols'),hoje=new Date().toISOString().slice(0,10);
- [['A fazer','c-fazer'],['Fazendo','c-fazendo'],['Feito','c-feito']].forEach(function(d){
-  var col=el('section','col '+d[1]),itens=vis.filter(function(c){return c.status===d[0];}),ch=el('div','ch',d[0]),rol=el('div','rol');col.setAttribute('data-st',d[0]);
-  ch.appendChild(el('span','n',itens.length));col.appendChild(ch);
-  if(!itens.length)rol.appendChild(el('div','vazio',qDados.aviso&&!cs.length?'sem dados':'nenhum card'));
-  itens.forEach(function(c){var cd=el('article','qc');cd.appendChild(el('div','t',c.tarefa));var m=el('div','m'),n=casaBotQuadro(c.bot,lista()),b=el('span','b');
-   if(n)b.appendChild(mini(n,20));b.appendChild(document.createTextNode(c.bot));m.appendChild(b);
-   var an=qAndarDe(c);if(an!==SEM)m.appendChild(el('span',null,an));
-   if(c.prazo){var pz=el('span','pz'+(c.status!=='Feito'&&c.prazo.slice(0,10)<hoje?' venc':''),'prazo '+c.prazo.slice(8,10)+'/'+c.prazo.slice(5,7));m.appendChild(pz);}
-   if(c.evidencia){var a=el('a','ev','Evidência');a.href=c.evidencia;a.target='_blank';a.rel='noopener noreferrer';m.appendChild(a);}
-   cd.appendChild(m);rol.appendChild(cd);});
-  col.appendChild(rol);cols.appendChild(col);rol.scrollTop=tops[d[0]]||0;});
- w.appendChild(cols);}
+// ================= WIKI (aba WIKI) =================
+// Dados vêm de GET /api/wiki (publicada pelo Programador em POST /ingest/wiki; nada disso fica no git).
+// Atualiza só quando o Lucas pede: o botão Atualizar explica isso e mostra a data da última geração.
+var wDados=null,wBusca=0,wEmVoo=false,wErro=false,wArea='',wSt='',wQ='',wNota=false,wAbertos={};
+var W_AREAS=['A Nova Advocacia','ITS EDU','Braga Advogados','Instagram','Conteúdo','Ferramentas & IA','Segurança','Operação','Pessoal'];
+var W_ST=[['Aguardando decisão','s-ag'],['Pendente','s-pe'],['Em andamento','s-an'],['Concluído','s-co'],['Referência','s-re']];
+function wLoad(){if(wEmVoo)return;if(wBusca&&Date.now()-wBusca<300000)return;wEmVoo=true;
+ fetch('/api/wiki',{credentials:'same-origin',cache:'no-store'}).then(function(r){if(r.status===401){location.href='/';return null;}if(!r.ok)throw new Error(String(r.status));return r.json();})
+  .then(function(d){wEmVoo=false;wBusca=Date.now();if(!d)return;wErro=false;var k=JSON.stringify(d.wiki);if(!wDados||wDados.k!==k){wDados={k:k,w:d.wiki};if(aba==='wiki')wikiDesenha();}})
+  .catch(function(){wEmVoo=false;wBusca=Date.now()-240000;if(!wDados){wErro=true;if(aba==='wiki')wikiDesenha();}});}
+function wDataBr(s){return s?s.slice(8,10)+'/'+s.slice(5,7)+(s.length>10?' '+s.slice(11,16):''):'';}
+function wNorm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
+function wCasa(v){if(wArea&&v.area!==wArea)return false;if(wSt&&v.status!==wSt)return false;if(!wQ)return true;
+ var q=wNorm(wQ),txt=wNorm([v.titulo,v.resumo,v.area,v.status,(v.bots||[]).join(' ')].concat((v.conversas||[]).map(function(c){return c.bot+' '+c.trecho;})).join(' '));
+ return q.split(/\s+/).every(function(p){return !p||txt.indexOf(p)>=0;});}
+function wStCls(s){for(var i=0;i<W_ST.length;i++)if(W_ST[i][0]===s)return W_ST[i][1];return 's-an';}
+function wCard(v){var c=el('article','wc'+(v.status==='Aguardando decisão'?' esp':'')+(wAbertos[v.id]?' aberto':''));c.setAttribute('tabindex','0');c.setAttribute('role','button');c.setAttribute('aria-expanded',wAbertos[v.id]?'true':'false');
+ c.appendChild(el('div','ar',v.area));c.appendChild(el('div','t',v.titulo));c.appendChild(el('div','r',v.resumo));
+ var m=el('div','m');m.appendChild(el('span','st '+wStCls(v.status),v.status));m.appendChild(el('span',null,v.total_conversas+' conversa'+(v.total_conversas===1?'':'s')));m.appendChild(el('span','d',wDataBr(v.atualizado)));c.appendChild(m);
+ if(wAbertos[v.id]){var f=el('div','fontes');(v.conversas||[]).forEach(function(cv){var a=el('a');a.href=cv.link;a.title='Abrir o chat do '+cv.bot+' (procure a mensagem pela data e pelo trecho)';a.appendChild(el('span','q',cv.bot+' · '+wDataBr(cv.data)+' (Recife)'));a.appendChild(document.createTextNode('“'+cv.trecho+'”'));a.addEventListener('click',function(e){e.stopPropagation();});f.appendChild(a);});
+  if(v.total_conversas>(v.conversas||[]).length)f.appendChild(el('div','mais','+ '+(v.total_conversas-v.conversas.length)+' conversas mais antigas'));c.appendChild(f);}
+ function alterna(){wAbertos[v.id]=!wAbertos[v.id];wLista();}
+ c.addEventListener('click',alterna);c.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();alterna();}});return c;}
+function wChips(box,itens,atual,todos,total,pega){box.replaceChildren();var t=el('button','wchip'+(atual?'':' on'),todos);t.type='button';t.appendChild(el('span','n',total));t.addEventListener('click',function(){pega('');});box.appendChild(t);
+ itens.forEach(function(i){var b=el('button','wchip'+(atual===i[0]?' on':''),i[0]);b.type='button';b.appendChild(el('span','n',i[1]));b.addEventListener('click',function(){pega(atual===i[0]?'':i[0]);});box.appendChild(b);});}
+function wLista(){var w=$('wiki'),vs=(wDados&&wDados.w&&wDados.w.verbetes)||[],ca=$('wArea'),cs=$('wSt'),lst=$('wLista');if(!lst)return;
+ var porArea=W_AREAS.map(function(a){return[a,vs.filter(function(v){return v.area===a&&(!wSt||v.status===wSt);}).length];});
+ wChips(ca,porArea,wArea,'Todas',vs.filter(function(v){return !wSt||v.status===wSt;}).length,function(a){wArea=a;wLista();});
+ var porSt=W_ST.map(function(s){return[s[0],vs.filter(function(v){return v.status===s[0]&&(!wArea||v.area===wArea);}).length];});
+ wChips(cs,porSt,wSt,'Todos',vs.filter(function(v){return !wArea||v.area===wArea;}).length,function(s){wSt=s;wLista();});
+ var vis=vs.filter(wCasa).sort(function(a,b){return a.atualizado<b.atualizado?1:a.atualizado>b.atualizado?-1:0;});lst.replaceChildren();
+ var esp=vis.filter(function(v){return v.status==='Aguardando decisão';}),resto=vis.filter(function(v){return v.status!=='Aguardando decisão';});
+ if(esp.length){lst.appendChild(el('div','wsec esp','Aguardando você · '+esp.length));var g=el('div','wgrid');esp.forEach(function(v){g.appendChild(wCard(v));});lst.appendChild(g);}
+ lst.appendChild(el('div','wsec','Verbetes · '+resto.length));
+ if(!vis.length){lst.appendChild(el('div','vazio','Nenhum verbete com esses filtros.'));return;}
+ var g2=el('div','wgrid');resto.forEach(function(v){g2.appendChild(wCard(v));});lst.appendChild(g2);w.setAttribute('data-n',String(vis.length));}
+function wikiDesenha(){var w=$('wiki'),top=w.scrollTop;w.replaceChildren();
+ w.appendChild(el('div','wb','Wiki do Chat'));w.appendChild(el('h2',null,'Tudo que a gente já tratou aqui'));
+ w.appendChild(el('div','wsub','Temas, decisões, pesquisas e pendências das conversas com os bots, organizados em verbetes para você reencontrar em segundos.'));
+ if(!wDados){w.appendChild(el('div','vazio',wErro?'Não consegui ler a wiki agora. Tentando de novo…':'carregando…'));return;}
+ var wk=wDados.w;if(!wk){w.appendChild(el('div','vazio','A wiki ainda não foi publicada. Peça ao Programador para gerar e publicar a base.'));return;}
+ var vs=wk.verbetes||[],bar=el('div','wbar'),q=el('input','wbusca'),bt=el('button','watu','Atualizar');
+ q.type='search';q.placeholder='Buscar por tema, pessoa, decisão...';q.setAttribute('aria-label','Buscar na wiki');q.value=wQ;q.addEventListener('input',function(){wQ=q.value;wLista();});
+ bt.type='button';bt.addEventListener('click',function(){wNota=!wNota;wikiDesenha();});bar.appendChild(q);bar.appendChild(bt);w.appendChild(bar);
+ if(wNota)w.appendChild(el('div','wnota','A wiki só é refeita quando você pede: fale com o Programador ("atualiza a wiki"). Última geração: '+wDataBr(wk.gerado_em.slice(0,10)+' '+wk.gerado_em.slice(11,16))+' (Recife).'));
+ var ag=vs.filter(function(v){return v.status==='Aguardando decisão';}).length,s=el('div','wstat');
+ s.appendChild(el('b',null,vs.length));s.appendChild(document.createTextNode(' verbetes · '));s.appendChild(el('b',null,ag));s.appendChild(document.createTextNode(' aguardando você · Atualizada '+wDataBr(wk.gerado_em.slice(0,10)+' '+wk.gerado_em.slice(11,16))));w.appendChild(s);
+ var ca=el('div','wchips');ca.id='wArea';ca.setAttribute('aria-label','Áreas');w.appendChild(ca);var cs=el('div','wchips');cs.id='wSt';cs.setAttribute('aria-label','Status');w.appendChild(cs);
+ var l=el('div');l.id='wLista';w.appendChild(l);wLista();w.scrollTop=top;}
 // ================= ORGANOGRAMA (aba ORG) =================
 // Dados vêm de GET /api/organograma (o servidor lê o Notion; aqui nunca há token). A árvore sai de "Reporta a".
 // Atualizar o status NÃO refaz o desenho: só troca as classes dos cartões (orgStatus); refaz quando a estrutura muda.
@@ -1099,8 +1123,8 @@ function tabela(todos){var w=$('lista'),ro=w.querySelector('.rol'),topo=ro?ro.sc
   var c5=el('td','passo',b.step||'—');c5.title=b.step||'';r.appendChild(c5);var c6=el('td'),lk=linkChat(n,'bt');if(lk)c6.appendChild(lk);r.appendChild(c6);
   r.addEventListener('click',function(){irAndar(b.team||SEM,n);});body.appendChild(r);});
  tb.appendChild(body);rol.appendChild(tb);w.appendChild(rol);rol.scrollTop=topo;}
-function centro(andar,ts,todos){var mapa=aba==='mapa';mostra('cena',mapa);mostra('tagbar',mapa);mostra('leg',mapa);mostra('lista',aba==='lista');mostra('org',aba==='org');mostra('quadro',aba==='quadro');
- if(aba==='quadro'){qLoad();quadroDesenha();geo=null;return;}if(aba==='lista'){tabela(todos);geo=null;return;}if(aba==='org'){geo=null;orgLoad();orgDesenha();return;}
+function centro(andar,ts,todos){var mapa=aba==='mapa';mostra('cena',mapa);mostra('tagbar',mapa);mostra('leg',mapa);mostra('lista',aba==='lista');mostra('org',aba==='org');mostra('wiki',aba==='wiki');
+ if(aba==='wiki'){wLoad();wikiDesenha();geo=null;return;}if(aba==='lista'){tabela(todos);geo=null;return;}if(aba==='org'){geo=null;orgLoad();orgDesenha();return;}
  var tb=$('tagbar');tb.replaceChildren();var idx=ts.indexOf(andar),na=andar.bots.filter(function(n){return sentaNaMesa(stt(n));}).length;
  tb.appendChild(el('span','a','Andar '+(idx+1)+' · '+andar.nome));tb.appendChild(el('span','chip',andar.bots.length+' bots'));tb.appendChild(el('span','chip c1',na+' na mesa'));tb.appendChild(el('span','chip c2',(andar.bots.length-na)+' na copa'));
  var hc=el('span');hc.id='hochips';hc.className='hochips';tb.appendChild(hc);cena(andar.bots);}
@@ -1140,7 +1164,7 @@ function relogio(){$('hora').textContent=fHora.format(new Date());}
 // só redesenha quando algo mudou (ou a cada minuto, para os "há X min")
 function assinatura(s){return JSON.stringify([s.bots,s.roster,s.floors,s.usage,s.feed,s.avatars])+'|'+Math.floor(Date.now()/60000);}
 function load(){fetch('/api/state',{credentials:'same-origin',cache:'no-store'}).then(function(r){if(r.status===401){location.href='/';return null;}return r.json();})
- .then(function(s){if(!s)return;st=s;vivo(true);marcaMov();var a=assinatura(s);bkLoad();if(aba==='org')orgLoad();if(aba==='quadro')qLoad();novasPassagens(s.handoffs);if(a!==sig){sig=a;desenhar();}})
+ .then(function(s){if(!s)return;st=s;vivo(true);marcaMov();var a=assinatura(s);bkLoad();if(aba==='org')orgLoad();if(aba==='wiki')wLoad();novasPassagens(s.handoffs);if(a!==sig){sig=a;desenhar();}})
  .catch(function(){vivo(false);});}
 $('abas').addEventListener('click',function(e){var b=e.target.closest?e.target.closest('button'):null;if(!b)return;var a=b.getAttribute('data-aba');if(a===aba)return;aba=a;zoom=null;neon=null;desenhar();});
 $('C').addEventListener('click',soltar);
@@ -1161,7 +1185,7 @@ export function panelPage(nonce: string): string {
 <header id="topo" class="glass"><div class="marca">${LOGO}<div class="wm">A NOVA<b>ADVOCACIA</b></div></div><div class="vsep"></div><div class="titulo">PAINEL DOS BOTS</div>
 <div class="vivo" id="vivo"><span class="dot"></span><span id="vivotxt">carregando</span><span id="hora"></span></div>
 <div class="contas" id="contas"></div>
-<nav class="abas" id="abas" aria-label="Visões"><button type="button" data-aba="mapa">MAPA</button><button type="button" data-aba="lista">LISTA</button><button type="button" data-aba="org">ORGANOGRAMA</button><button type="button" data-aba="quadro">QUADRO</button></nav>
+<nav class="abas" id="abas" aria-label="Visões"><button type="button" data-aba="mapa">MAPA</button><button type="button" data-aba="lista">LISTA</button><button type="button" data-aba="org">ORGANOGRAMA</button><button type="button" data-aba="wiki">WIKI</button></nav>
 <form method="post" action="/logout"><button type="submit" class="sair">Sair</button></form></header>
 <div id="errs" hidden></div>
 <main id="cols"><aside id="esq"></aside>
@@ -1169,7 +1193,7 @@ export function panelPage(nonce: string): string {
 <div id="leg"><span><i class="l1"></i>trabalhando</span><span><i class="l2"></i>esperando</span><span><i class="l3"></i>erro</span><span><i class="l4"></i>descansando · na copa, nome só no hover</span></div>
 <div class="lista-wrap" id="lista" hidden></div>
 <div class="org" id="org" hidden></div>
-<div id="quadro" hidden></div></section>
+<div id="wiki" hidden></div></section>
 <aside id="dir"></aside></main></div>
-<script nonce="${nonce}">var floorOrder=${floorOrder.toString()};var frescor=${frescor.toString()};var elevSeta=${elevSeta.toString()};var rotaEscritorio=${rotaEscritorio.toString()};var trajeto=${trajeto.toString()};var mudouSentado=${mudouSentado.toString()};var parados=${parados.toString()};var sentaNaMesa=${sentaNaMesa.toString()};var distribuiCopa=${distribuiCopa.toString()};var nivelBackup=${nivelBackup.toString()};var posicionaRotulo=${posicionaRotulo.toString()};var orgArvore=${orgArvore.toString()};var orgCasa=${orgCasa.toString()};var cargoCurto=${cargoCurto.toString()};var nomeCurto=${nomeCurto.toString()};var orgNovo=${orgNovo.toString()};var casaBotQuadro=${casaBotQuadro.toString()};${CLIENT}</script></body></html>`;
+<script nonce="${nonce}">var floorOrder=${floorOrder.toString()};var frescor=${frescor.toString()};var elevSeta=${elevSeta.toString()};var rotaEscritorio=${rotaEscritorio.toString()};var trajeto=${trajeto.toString()};var mudouSentado=${mudouSentado.toString()};var parados=${parados.toString()};var sentaNaMesa=${sentaNaMesa.toString()};var distribuiCopa=${distribuiCopa.toString()};var nivelBackup=${nivelBackup.toString()};var posicionaRotulo=${posicionaRotulo.toString()};var orgArvore=${orgArvore.toString()};var orgCasa=${orgCasa.toString()};var cargoCurto=${cargoCurto.toString()};var nomeCurto=${nomeCurto.toString()};var orgNovo=${orgNovo.toString()};${CLIENT}</script></body></html>`;
 }

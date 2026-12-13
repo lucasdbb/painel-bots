@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { randomBytes } from "node:crypto";
 import { COOKIE_NAME, LoginLimiter, bearer, readCookie, safeEqual, sessionValue } from "./auth.js";
 import { OrgSource } from "./organograma.js";
-import { QuadroSource } from "./quadro.js";
+import { WIKI_BODY_LIMIT, WikiError, WikiStore, parseWiki } from "./wiki.js";
 import { loginPage, panelPage } from "./page.js";
 import { BackupError, BackupStore, botDir, dayDir, fileName } from "./backup.js";
 import { type ResumoBackup, resumoBackup } from "./backup-resumo.js";
@@ -31,7 +31,8 @@ export interface AppOptions {
   store: Store;
   /** Organograma (Notion no servidor + cache + snapshot). Sem isso, só o snapshot embutido. */
   org?: OrgSource;
-  quadro?: QuadroSource;
+  /** Wiki das conversas (DATA_DIR/wiki.json). Sem isso, fica só em memória. */
+  wiki?: WikiStore;
   /**
    * Backup cru das conversas (POST /backup/upload). Chave PRÓPRIA (BACKUP_UPLOAD_TOKEN), separada da do
    * /ingest. Sem isso (ou com chave vazia), a rota responde 404: desligada, nunca aberta.
@@ -111,7 +112,7 @@ function clientIp(req: http.IncomingMessage): string {
 export function createApp(opts: AppOptions): http.Server {
   const { token, store } = opts;
   const org = opts.org ?? new OrgSource();
-  const quadro = opts.quadro ?? new QuadroSource();
+  const wiki = opts.wiki ?? new WikiStore();
   const log = opts.log ?? ((l: string) => console.log(l));
   const session = sessionValue(token);
   const limiter = new LoginLimiter();
@@ -185,6 +186,34 @@ export function createApp(opts: AppOptions): http.Server {
       if (route === "/robots.txt" && method === "GET") {
         res.writeHead(200, { "Content-Type": "text/plain" });
         return res.end("User-agent: *\nDisallow: /\n");
+      }
+
+      if (route === "/ingest/wiki") {
+        if (method !== "POST") return json(405, { error: "use POST" });
+        // Como /ingest: só Bearer com a PAINEL_TOKEN (cookie não vale, evita CSRF). Troca a wiki inteira.
+        const b = bearer(req.headers.authorization);
+        if (b === null || !safeEqual(b, token)) {
+          req.resume();
+          return json(401, { error: "não autorizado" });
+        }
+        const ct = String(req.headers["content-type"] ?? "");
+        if (!/^application\/json\b/i.test(ct)) {
+          req.resume();
+          return json(415, { error: "Content-Type deve ser application/json" });
+        }
+        const raw = await readBody(req, WIKI_BODY_LIMIT);
+        let w;
+        try {
+          w = parseWiki(JSON.parse(raw));
+        } catch (e) {
+          return json(400, { error: e instanceof WikiError ? e.message : "JSON inválido" });
+        }
+        try {
+          await wiki.set(w);
+        } catch {
+          return json(500, { error: "falha ao salvar a wiki" });
+        }
+        return json(200, { ok: true, verbetes: w.verbetes.length });
       }
 
       if (route === "/ingest") {
@@ -339,12 +368,13 @@ export function createApp(opts: AppOptions): http.Server {
         return json(200, await org.get());
       }
 
-      if (route === "/api/tarefas") {
-        // Quadro dos bots (Notion lido no servidor). Mesmo login do /api/state; sem token devolve aviso, nunca 500.
+      if (route === "/api/wiki") {
+        // Wiki das conversas. Mesmo login do /api/state; sem wiki publicada devolve vazio, nunca 500.
         if (method !== "GET") return json(405, { error: "use GET" });
         if (!authed(req)) return json(401, { error: "não autorizado" });
-        return json(200, await quadro.get());
+        return json(200, { wiki: await wiki.get() });
       }
+
 
       if (route === "/api/resolve") {
         if (method !== "POST") return json(405, { error: "use POST" });
